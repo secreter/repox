@@ -1,0 +1,43 @@
+{
+  "name": "repox",
+  "version": "0.1.0",
+  "description": "AI 驱动的仓库助手 CLI —— 《AI 时代的 CLI 工具开发实战》配套项目",
+  "type": "module",
+  "bin": {
+    "repox": "./dist/index.js"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "node esbuild.config.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["cli", "ai", "git", "developer-tools"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": ["dist"],
+  "dependencies": {
+    "chalk": "^5.4.1",
+    "cli-table3": "^0.6.5",
+    "commander": "^13.1.0",
+    "cosmiconfig": "^9.0.0",
+    "ini": "^5.0.0",
+    "open": "^10.1.0",
+    "openai": "^4.85.0",
+    "ora": "^8.2.0",
+    "zod": "^3.24.2",
+    "@inquirer/prompts": "^7.5.0"
+  },
+  "devDependencies": {
+    "@types/ini": "^4.1.1",
+    "@types/node": "^22.13.0",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
