@@ -14,7 +14,7 @@ export function registerInitCommand(program: Command): void {
     .action(async (options) => {
       if (options.yes) {
         saveProjectConfig({
-          ai: { model: 'doubao-seed-1-6-250615' },
+          ai: { model: 'doubao-1-5-pro-32k-250115' },
           output: { format: 'table', language: 'zh' },
         })
         logger.success('已使用默认配置生成 .repoxrc')
@@ -26,7 +26,7 @@ export function registerInitCommand(program: Command): void {
       const model = await select({
         message: '选择 AI 模型',
         choices: [
-          { name: 'doubao-seed-1-6-250615 (豆包，推荐)', value: 'doubao-seed-1-6-250615' },
+          { name: 'doubao-1-5-pro-32k-250115 (豆包，推荐)', value: 'doubao-1-5-pro-32k-250115' },
           { name: 'gpt-4o', value: 'gpt-4o' },
           { name: 'claude-sonnet-4-20250514', value: 'claude-sonnet-4-20250514' },
           { name: '自定义', value: 'custom' },

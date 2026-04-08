@@ -63,7 +63,7 @@ $ repox init
 const model = options.model || await select({
   message: '选择 AI 模型',
   choices: [
-    { name: 'doubao-seed-1-6-250615 (豆包，推荐)', value: 'doubao-seed-1-6-250615' },
+    { name: 'doubao-1-5-pro-32k-250115 (豆包，推荐)', value: 'doubao-1-5-pro-32k-250115' },
     { name: 'gpt-4o', value: 'gpt-4o' },
     { name: 'claude-sonnet-4-20250514', value: 'claude-sonnet-4-20250514' },
   ],
@@ -109,11 +109,11 @@ const model = await resolveOption({
   prompt: () => select({
     message: '选择 AI 模型',
     choices: [
-      { name: 'doubao-seed-1-6-250615 (豆包，推荐)', value: 'doubao-seed-1-6-250615' },
+      { name: 'doubao-1-5-pro-32k-250115 (豆包，推荐)', value: 'doubao-1-5-pro-32k-250115' },
       { name: 'gpt-4o', value: 'gpt-4o' },
     ],
   }),
-  nonInteractive: 'doubao-seed-1-6-250615',  // CI 环境默认用豆包
+  nonInteractive: 'doubao-1-5-pro-32k-250115',  // CI 环境默认用豆包
 })
 ```
 
@@ -159,14 +159,14 @@ import { select } from '@inquirer/prompts'
 const model = await select({
   message: '选择 AI 模型',
   choices: [
-    { name: 'doubao-seed-1-6-250615 (豆包，推荐)', value: 'doubao-seed-1-6-250615' },
+    { name: 'doubao-1-5-pro-32k-250115 (豆包，推荐)', value: 'doubao-1-5-pro-32k-250115' },
     { name: 'gpt-4o (OpenAI)', value: 'gpt-4o' },
     { name: 'claude-sonnet-4-20250514 (Anthropic)', value: 'claude-sonnet-4-20250514' },
     new Separator('── 开源模型 ──'),
     { name: 'deepseek-v3 (DeepSeek)', value: 'deepseek-v3' },
     { name: 'qwen-2.5-72b (通义千问)', value: 'qwen-2.5-72b' },
   ],
-  default: 'doubao-seed-1-6-250615',
+  default: 'doubao-1-5-pro-32k-250115',
 })
 ```
 
@@ -499,7 +499,7 @@ async function getModel(options: { model?: string }): Promise<string> {
 
   if (!isInteractive()) {
     // 非交互环境，使用默认值
-    return 'doubao-seed-1-6-250615'
+    return 'doubao-1-5-pro-32k-250115'
   }
 
   return select({
@@ -581,7 +581,7 @@ interface RepoxConfig {
 
 const DEFAULT_CONFIG: RepoxConfig = {
   name: basename(process.cwd()),
-  model: 'doubao-seed-1-6-250615',
+  model: 'doubao-1-5-pro-32k-250115',
   language: 'zh-CN',
   commitFormat: 'conventional',
   features: ['scan', 'explain', 'review', 'commit'],
@@ -695,12 +695,12 @@ async function interactiveInit(
   const model = options.model || await select({
     message: '默认 AI 模型',
     choices: [
-      { name: 'doubao-seed-1-6-250615 (豆包，推荐)', value: 'doubao-seed-1-6-250615' },
+      { name: 'doubao-1-5-pro-32k-250115 (豆包，推荐)', value: 'doubao-1-5-pro-32k-250115' },
       { name: 'gpt-4o (OpenAI)', value: 'gpt-4o' },
       { name: 'claude-sonnet-4-20250514 (Anthropic)', value: 'claude-sonnet-4-20250514' },
       { name: 'deepseek-v3 (DeepSeek)', value: 'deepseek-v3' },
     ],
-    default: 'doubao-seed-1-6-250615',
+    default: 'doubao-1-5-pro-32k-250115',
   })
 
   // 输出语言

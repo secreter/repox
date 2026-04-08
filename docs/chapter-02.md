@@ -945,7 +945,7 @@ import { Command } from 'commander'
 import { existsSync, writeFileSync } from 'node:fs'
 
 const DEFAULT_CONFIG = {
-  model: 'doubao-seed-1-6-250615',
+  model: 'doubao-1-5-pro-32k-250115',
   format: 'conventional',
   exclude: ['node_modules', 'dist', '.git'],
   language: 'zh-CN',

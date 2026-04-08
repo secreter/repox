@@ -36,7 +36,7 @@ export const configSchema = z.object({
   ai: z.object({
     apiKey: z.string().optional(),
     baseUrl: z.string().default('https://ark.cn-beijing.volces.com/api/v3'),
-    model: z.string().default('doubao-seed-1-6-250615'),
+    model: z.string().default('doubao-1-5-pro-32k-250115'),
   }).default({}),
 
   github: z.object({
@@ -80,7 +80,7 @@ export const configSchema = z.object({
 ```json
 {
   "ai": {
-    "model": "doubao-seed-1-6-250615"
+    "model": "doubao-1-5-pro-32k-250115"
   },
   "output": {
     "format": "json"
@@ -397,7 +397,7 @@ export const configSchema = z.object({
   ai: z.object({
     apiKey: z.string().optional(),
     baseUrl: z.string().default('https://ark.cn-beijing.volces.com/api/v3'),
-    model: z.string().default('doubao-seed-1-6-250615'),
+    model: z.string().default('doubao-1-5-pro-32k-250115'),
   }).default({}),
 
   github: z.object({
@@ -569,7 +569,7 @@ function printConfig(obj: unknown, prefix: string): void {
 ────────────────────────
 
   ai.baseUrl = https://ark.cn-beijing.volces.com/api/v3
-  ai.model = doubao-seed-1-6-250615
+  ai.model = doubao-1-5-pro-32k-250115
   github.apiUrl = https://api.github.com
   output.format = table
   output.color = true
@@ -577,7 +577,7 @@ function printConfig(obj: unknown, prefix: string): void {
   plugins = (空)
 ```
 
-用 `key.path` 的扁平化格式而不是嵌套格式展示，是因为这跟 `config get` 和 `config set` 的参数格式一致。用户看到 `ai.model = doubao-seed-1-6-250615`，马上就知道可以用 `repox config set ai.model gpt-4o` 来修改。
+用 `key.path` 的扁平化格式而不是嵌套格式展示，是因为这跟 `config get` 和 `config set` 的参数格式一致。用户看到 `ai.model = doubao-1-5-pro-32k-250115`，马上就知道可以用 `repox config set ai.model gpt-4o` 来修改。
 
 ### config get — 读取单个配置项
 
@@ -620,12 +620,12 @@ export function getConfigValue(config: RepoxConfig, keyPath: string): unknown {
 
 ```bash
 $ repox config get ai.model
-doubao-seed-1-6-250615
+doubao-1-5-pro-32k-250115
 
 $ repox config get ai
 {
   "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
-  "model": "doubao-seed-1-6-250615"
+  "model": "doubao-1-5-pro-32k-250115"
 }
 
 $ repox config get nonexistent

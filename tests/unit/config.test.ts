@@ -32,7 +32,7 @@ describe('Config', () => {
 
   it('默认配置包含合理的默认值', () => {
     expect(DEFAULT_CONFIG.ai.baseUrl).toBe('https://ark.cn-beijing.volces.com/api/v3')
-    expect(DEFAULT_CONFIG.ai.model).toBe('doubao-seed-1-6-250615')
+    expect(DEFAULT_CONFIG.ai.model).toBe('doubao-1-5-pro-32k-250115')
     expect(DEFAULT_CONFIG.output.format).toBe('table')
     expect(DEFAULT_CONFIG.output.language).toBe('zh')
     expect(DEFAULT_CONFIG.plugins).toEqual([])
@@ -40,7 +40,7 @@ describe('Config', () => {
 
   it('loadConfig 在无配置文件时返回默认配置', async () => {
     const config = await loadConfig(tmpDir)
-    expect(config.ai.model).toBe('doubao-seed-1-6-250615')
+    expect(config.ai.model).toBe('doubao-1-5-pro-32k-250115')
     expect(config.output.format).toBe('table')
   })
 
@@ -78,7 +78,7 @@ describe('Config', () => {
 
   it('getConfigValue 支持点号路径', () => {
     // 直接用 DEFAULT_CONFIG 而不是 loadConfig，避免环境变量干扰
-    expect(getConfigValue(DEFAULT_CONFIG, 'ai.model')).toBe('doubao-seed-1-6-250615')
+    expect(getConfigValue(DEFAULT_CONFIG, 'ai.model')).toBe('doubao-1-5-pro-32k-250115')
     expect(getConfigValue(DEFAULT_CONFIG, 'output.format')).toBe('table')
     expect(getConfigValue(DEFAULT_CONFIG, 'nonexistent.key')).toBeUndefined()
   })

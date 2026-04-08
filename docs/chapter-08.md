@@ -49,7 +49,7 @@ export function createAIClient(config: RepoxConfig): OpenAI {
 ai: z.object({
   apiKey: z.string().optional(),
   baseUrl: z.string().default('https://ark.cn-beijing.volces.com/api/v3'),
-  model: z.string().default('doubao-seed-1-6-250615'),
+  model: z.string().default('doubao-1-5-pro-32k-250115'),
 }).default({}),
 ```
 
@@ -66,7 +66,7 @@ repox config set ai.model claude-sonnet-4-20250514
 
 # 使用火山引擎豆包（默认）
 repox config set ai.baseUrl https://ark.cn-beijing.volces.com/api/v3
-repox config set ai.model doubao-seed-1-6-250615
+repox config set ai.model doubao-1-5-pro-32k-250115
 ```
 
 这种设计的好处不只是灵活。对于国内开发者，直接调用 OpenAI 需要翻墙，而火山引擎的豆包模型在国内有低延迟的端点。通过配置切换，同一份代码可以适配不同网络环境。
@@ -337,8 +337,8 @@ repox 目前用统一的 `config.ai.model` 配置。一个进阶做法是按命�
 // 概念性示例
 const MODEL_MAP = {
   commit: 'doubao-lite-128k',    // 轻量模型，生成 commit message 足够
-  explain: 'doubao-seed-1-6-250615', // 标准模型，代码解读
-  review: 'doubao-seed-1-6-250615',  // 标准模型，code review 需要深度理解
+  explain: 'doubao-1-5-pro-32k-250115', // 标准模型，代码解读
+  review: 'doubao-1-5-pro-32k-250115',  // 标准模型，code review 需要深度理解
 }
 ```
 

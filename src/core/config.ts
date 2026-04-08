@@ -15,7 +15,7 @@ export const configSchema = z.object({
   ai: z.object({
     apiKey: z.string().optional(),
     baseUrl: z.string().default('https://ark.cn-beijing.volces.com/api/v3'),
-    model: z.string().default('doubao-seed-1-6-250615'),
+    model: z.string().default('doubao-1-5-pro-32k-250115'),
   }).default({}),
 
   // GitHub 相关

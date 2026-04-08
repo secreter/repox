@@ -71,7 +71,7 @@ describe('CLI 集成测试', () => {
 
   it('config get 获取配置值', () => {
     const output = run('config get ai.model')
-    expect(output.trim()).toBe('doubao-seed-1-6-250615')
+    expect(output.trim()).toBe('doubao-1-5-pro-32k-250115')
   })
 
   it('config path 输出配置路径', () => {
