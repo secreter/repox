@@ -21,7 +21,7 @@ import { logger } from '../core/logger.js'
 import { UserError } from '../core/error.js'
 
 // 默认 GitHub OAuth App Client ID（公开的，不是 secret）
-const DEFAULT_GITHUB_CLIENT_ID = 'Ov23liUwMqmxJzBnvbfL'
+const DEFAULT_GITHUB_CLIENT_ID = 'Ov23lihxOMZ3poSnxx5l'
 
 export function registerAuthCommands(program: Command): void {
   // repox login
