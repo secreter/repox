@@ -891,7 +891,7 @@ whoami 区分了三种状态：通过 OAuth 登录的（显示 username 和登�
 repox 把 Client ID 硬编码为常量，同时支持环境变量覆盖（方便开发者自己注册 OAuth App 测试）：
 
 ```typescript
-const DEFAULT_GITHUB_CLIENT_ID = 'Ov23liUwMqmxJzBnvbfL'
+const DEFAULT_GITHUB_CLIENT_ID = 'Ov23lihxOMZ3poSnxx5l'
 
 async function loginGitHub(): Promise<void> {
   const clientId = process.env.REPOX_GITHUB_CLIENT_ID || DEFAULT_GITHUB_CLIENT_ID
