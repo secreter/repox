@@ -100,24 +100,29 @@ src/
 
 ## 配套教程
 
-本项目是《AI 时代的 CLI 工具开发实战》的配套代码，每章对应一个 Git branch：
+本项目是《AI 时代的 CLI 工具开发实战》的配套代码，每章对应 `examples/` 下的一个代码目录：
 
-| 章节 | 分支 | 内容 |
-|------|------|------|
-| 第 1 章 | `chapter-01` | 从浏览器到终端 |
-| 第 2 章 | `chapter-02` | 命令设计的艺术 |
-| 第 3 章 | `chapter-03` | 交互式体验 |
-| 第 4 章 | `chapter-04` | 输出的艺术 |
-| 第 5 章 | `chapter-05` | 配置管理 |
-| 第 6 章 | `chapter-06` | 登录鉴权 |
-| 第 7 章 | `chapter-07` | 网络请求 |
-| 第 8 章 | `chapter-08` | 接入大模型 |
-| 第 9 章 | `chapter-09` | AI Agent 模式 |
-| 第 10 章 | `chapter-10` | 错误处理与调试 |
-| 第 11 章 | `chapter-11` | 测试与发布 |
-| 第 12 章 | `chapter-12` | 插件系统设计 |
-| 第 13 章 | `chapter-13` | Ink + React 终端 UI |
-| 第 14 章 | `chapter-14` | CLI 作为 AI 基础设施 |
+| 章节 | 代码目录 | 内容 |
+|------|----------|------|
+| 第 1 章 | [`examples/chapter-01`](./examples/chapter-01) | 从浏览器到终端 |
+| 第 2 章 | [`examples/chapter-02`](./examples/chapter-02) | 命令设计的艺术 |
+| 第 3 章 | [`examples/chapter-03`](./examples/chapter-03) | 交互式体验 |
+| 第 4 章 | [`examples/chapter-04`](./examples/chapter-04) | 输出的艺术 |
+| 第 5 章 | [`examples/chapter-05`](./examples/chapter-05) | 配置管理 |
+| 第 6 章 | [`examples/chapter-06`](./examples/chapter-06) | 登录鉴权 |
+| 第 7 章 | [`examples/chapter-07`](./examples/chapter-07) | 网络请求 |
+| 第 8 章 | [`examples/chapter-08`](./examples/chapter-08) | 接入大模型 |
+| 第 9 章 | [`examples/chapter-09`](./examples/chapter-09) | AI Agent 模式 |
+| 第 10 章 | [`examples/chapter-10`](./examples/chapter-10) | 错误处理与调试 |
+| 第 11 章 | [`examples/chapter-11`](./examples/chapter-11) | 测试与发布 |
+| 第 12 章 | [`examples/chapter-12`](./examples/chapter-12) | 插件系统设计 |
+| 第 13 章 | [`examples/chapter-13`](./examples/chapter-13) | Ink + React 终端 UI |
+| 第 14 章 | [`examples/chapter-14`](./examples/chapter-14) | CLI 作为 AI 基础设施 |
+
+## Contributors
+
+- [secreter](https://github.com/secreter) — 作者
+- [Claude Code](https://claude.ai/claude-code) — AI 编程助手
 
 ## License
 
