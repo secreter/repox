@@ -1,0 +1,9 @@
+{
+  "name": "repox-plugin-feishu",
+  "version": "1.0.0",
+  "description": "repox 飞书通知插件 — 将 Code Review 和 Changelog 结果发送到飞书群",
+  "main": "index.js",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["repox-plugin", "feishu", "lark"]
+}

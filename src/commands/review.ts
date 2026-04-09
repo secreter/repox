@@ -20,7 +20,15 @@ export function registerReviewCommand(program: Command): void {
     .option('--staged', '仅审查暂存区的变更')
     .option('--file <file>', '审查指定文件')
     .option('--no-stream', '关闭流式输出')
+    .option('--tui', '启动全屏终端 UI 界面')
     .action(async (options) => {
+      // TUI mode: launch full-screen terminal UI
+      if (options.tui) {
+        const { startReviewTui } = await import('../tui/app.js')
+        await startReviewTui({ staged: options.staged })
+        return
+      }
+
       let diff: string
       let fileList: string[]
 
