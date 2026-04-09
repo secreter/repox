@@ -2,6 +2,16 @@
 
 ## 11.1 CLI 测试的特殊性
 
+CLI 测试和前端组件测试的范式完全不同。前端测试的核心是 `render()` → 查询 DOM → 断言元素。CLI 测试的核心是 **启动进程** → **捕获 stdout/stderr** → **断言退出码**。
+
+没有 DOM，没有 `screen.getByText()`。取而代之的是 `execSync()` 的返回值和 `error.status`。这种范式转换是前端工程师做 CLI 测试时最大的认知跳跃。
+
+几个 CLI 测试特有的断言维度：
+- **stdout 内容**：命令的主要输出是否正确
+- **stderr 内容**：错误信息是否友好
+- **退出码**：成功是 0，参数错误是 2，异常是 1
+- **副作用**：文件是否被正确创建/修改，配置是否被写入
+
 测试一个 React 组件，你渲染它、模拟点击、检查 DOM 变化。测试一个 CLI 工具，你启动一个进程、传入参数、检查 stdout 和退出码。
 
 这带来两个根本差异：
@@ -252,6 +262,16 @@ describe('输出格式快照', () => {
 
 快照文件会自动生成在 `__snapshots__` 目录下。当你有意修改了输出格式，运行 `vitest --update` 更新快照。
 
+快照测试对 CLI 工具特别有用——`--help` 输出就是你的 API 文档，任何意外变动都应该被发现：
+
+```typescript
+it('help 输出保持稳定', () => {
+  const output = execSync('npx tsx src/index.ts --help', { encoding: 'utf-8' })
+  expect(output).toMatchSnapshot()
+})
+```
+第一次运行会生成快照文件，后续运行会对比。如果你改了命令描述，`vitest -u` 更新快照。
+
 快照测试有个常见的坑：**不要对包含颜色转义码的输出做快照**。chalk 在 CI 环境中可能自动禁用颜色（检测到 `TERM=dumb` 或 `CI=true`），导致快照在本地通过但 CI 失败。解决方案是测试 plain 格式，或者在测试前设置 `process.env.FORCE_COLOR = '0'`。
 
 ## 11.5 Mock 策略
@@ -348,6 +368,17 @@ afterEach(() => {
 ```
 
 临时目录的好处是不需要 mock 文件系统，代码路径跟生产环境完全一致。代价是 I/O 开销——对绝大多数测试来说可以忽略。
+
+### 打包策略：bundle all vs external deps
+
+CLI 工具的打包有两种思路：
+
+| 策略 | 优点 | 缺点 |
+|------|------|------|
+| 全部 bundle | 零外部依赖，`npx` 即用 | 包体积大（可能 10MB+），部分包不支持 bundle |
+| external deps | 构建快，包体积小 | 用户需要 `npm install`，node_modules 必须存在 |
+
+repox 选择 `packages: 'external'`（外部依赖模式），原因是 ink、react 等包的内部结构复杂，bundle 进去容易出问题。对于不使用 ink 的纯 CLI 工具，全部 bundle 是更好的选择——用户 `npx repox` 就能直接运行，零安装。
 
 ## 11.6 打包优化：esbuild 单文件 bundle
 
@@ -645,6 +676,8 @@ jobs:
 
 **changesets/action**。自动检测是否有待发布的 changeset，有则创建 Release PR（更新版本号和 CHANGELOG），PR 合并后自动 publish 到 npm。
 
+如果你用 GitLab CI 而非 GitHub Actions，配置思路完全一致，只是语法不同。参考 GitLab 的 [Node.js 模板](https://docs.gitlab.com/ci/examples/end_to_end_testing_webdriverio/)，把 `npm test` 和 `npm run build` 放到对应的 stage 即可。
+
 ## 11.12 小结
 
 本章覆盖了 CLI 工具从测试到发布的完整链路：
@@ -660,3 +693,9 @@ jobs:
 9. **GitHub Actions** 覆盖 CI 测试、构建验证、自动发布的完整 pipeline。
 
 测试和发布不是写完代码后的额外工作，而是工程质量的基本保障。一个没有测试的 CLI 工具，你自己都不敢改代码；一个发布流程没自动化的项目，每次发版都是一次冒险。
+
+## 动手试一试
+
+1. 给 `repox --help` 的输出添加快照测试，确保命令描述不会被意外修改
+2. 尝试把 esbuild 配置改为全量 bundle（去掉 `packages: 'external'`），观察哪些包会报错，哪些能正常 bundle
+3. 给 CI 配置添加矩阵测试：同时在 Node 18 和 Node 22 上运行测试

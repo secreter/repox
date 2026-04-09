@@ -1,5 +1,7 @@
 # 附录 B：从 Claude Code 源码学到的 10 个设计模式
 
+*以下分析基于 2025 年 5 月 Claude Code 公开源码版本。Claude Code 处于活跃开发中，部分实现细节可能已经更新。*
+
 Claude Code 是 Anthropic 推出的 AI 编程 CLI 工具，也是目前 Node.js + TypeScript 技术栈下最复杂的 CLI 应用之一。它的代码库展示了很多值得借鉴的架构模式。以下 10 个模式提炼自其公开源码和技术文档。
 
 ---

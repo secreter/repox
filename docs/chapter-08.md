@@ -274,6 +274,43 @@ const systemPrompt = `输出格式为 JSON:
 不要输出其他内容。`
 ```
 
+### Prompt 的迭代：从"能用"到"好用"
+
+好的 prompt 不是一次写成的。以 `repox commit` 为例，看看 prompt 是如何迭代的：
+
+**初版**：
+```
+根据以下 git diff 生成 commit message。
+```
+问题：AI 输出不稳定，有时给一段话，有时给一个词，格式五花八门。
+
+**第二版**——加格式约束：
+```
+根据以下 git diff 生成 commit message。
+使用 Conventional Commits 格式：<type>(<scope>): <description>
+```
+问题：AI 开始生成合规的 message，但经常过度解读，把一行 typo 修复描述成"重构核心认证模块"。
+
+**第三版**——加行为约束：
+```
+你是 Git commit message 生成专家。根据 diff 生成一条规范的 commit message。
+要求：
+- Conventional Commits 格式
+- type 从 feat/fix/docs/style/refactor/perf/test/chore 中选择
+- description 用英文，首字母小写，不加句号
+- 只输出 commit message，不要解释
+```
+这版已经能用了。关键改进是 **"只输出 commit message，不要解释"** 这句——没有它，AI 会在 message 前后加一大段说明文字，导致解析困难。
+
+`repox review` 的 prompt 也经历了类似的迭代。最初 AI 会输出一大段散文式的评论，加了 "按严重程度分类：🔴 严重 / 🟡 建议 / 🟢 亮点" 的格式约束后，输出才变得结构化、可扫描。
+
+总结几条 CLI 场景下的 prompt 原则：
+
+1. **明确输出格式**——CLI 工具往往需要解析 AI 的输出，自由格式 = 解析噩梦
+2. **"只输出 X，不要 Y"**——AI 默认会加解释和上下文，CLI 场景下这些是噪音
+3. **给 few-shot 示例**——如果格式复杂，直接在 prompt 里给一个输出示例比描述规则更有效
+4. **控制输出长度**——code review 如果不限制，AI 可能输出 3000 字。加一句"每个问题用 1-2 句话描述"能有效控制
+
 ## 8.6 成本控制
 
 调用大模型不是免费的。一个不小心就会因为 token 用量过大产生意外开支。CLI 工具需要在设计层面控制成本。
@@ -552,3 +589,9 @@ try {
 - **repox explain** 和 **repox commit** 展示了"读取本地上下文 → 构造 prompt → 调用 AI → 处理输出"的完整模式
 
 这些是单次调用的能力。下一章进入 Agent 模式——AI 不再是被动回答问题，而是主动驱动多步操作。
+
+## 动手试一试
+
+1. 修改 `repox explain` 的 prompt，加入 few-shot 示例：在 system prompt 中给出一段示例代码和对应的解读模板，观察 AI 输出是否更稳定
+2. 给 `repox commit` 添加 `--lang` 选项：`--lang zh` 时 commit message 用中文，`--lang en` 时用英文。思考一下 prompt 怎么改
+3. 实现 token 消耗统计：在每次 AI 调用后，从 response 中提取 `usage.prompt_tokens` 和 `usage.completion_tokens`，打印消耗量。估算一下执行一次 `repox review` 大概花多少钱（doubao-pro 约 ¥0.0008/千 token）

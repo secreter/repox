@@ -665,6 +665,36 @@ function formatValue(value: unknown): string {
 
 布尔值用图标而非文字表示（比 `true`/`false` 更直观），空数组和 null 给出明确的占位提示而非留空。这些细节决定了输出的可读性。
 
+## 提前规划：错误输出也是输出
+
+日志模块解决了"正常信息怎么输出"的问题，但还有一类输出同样重要——错误信息。
+
+前端工程师习惯了 `try/catch` + `console.error`，但 CLI 工具的错误输出有更高的要求：用户看到 `TypeError: Cannot read properties of undefined` 会直接关掉终端。好的 CLI 错误应该告诉用户**出了什么问题**和**怎么解决**。
+
+repox 将错误分为三类：
+
+```typescript
+// src/core/error.ts
+// 用户错误：参数不对、配置缺失，不需要 stack trace
+export class UserError extends Error {
+  constructor(message: string, public hint?: string) {
+    super(message); this.name = 'UserError'
+  }
+}
+
+// 网络错误：API 调用失败
+export class NetworkError extends Error {
+  constructor(message: string, public statusCode?: number) {
+    super(message); this.name = 'NetworkError'
+  }
+}
+
+// 退出码规范
+export const ExitCode = { SUCCESS: 0, GENERAL_ERROR: 1, USAGE_ERROR: 2, INTERRUPTED: 130 } as const
+```
+
+这套分类会在后续每个命令中使用。第 10 章会展开讲错误处理的完整策略，包括 debug 模式、信号处理和健康检查。现在只需要记住一个原则：**用户错误给提示，系统错误给退出码**。
+
 ## 小结
 
 终端输出是 CLI 的用户界面。这一章覆盖了四个层面：
@@ -676,3 +706,9 @@ function formatValue(value: unknown): string {
 - **流式输出**——`process.stdout.write()` 实现实时打印，为后续 AI 功能打基础。
 
 一个好的输出系统，用户在默认模式下就能快速获取关键信息，遇到问题时 `--verbose` 能看到上下文，自动化场景下 `--format json --quiet` 能拿到干净数据。这三个场景都覆盖到了，输出系统就算合格。
+
+## 动手试一试
+
+1. 给 logger 添加一个 `box(title, content)` 方法，用 `─` `│` `┌` `┐` `└` `┘` 字符画一个方框来突出显示重要信息
+2. 修改 `repox scan`，当使用 `--format json` 时，确保输出是纯 JSON（没有任何前缀图标或颜色码），可以直接通过 `| jq '.'` 解析
+3. 实现一个简单的流式输出函数：接受一个字符串，以 30ms 间隔逐字打印到终端，模拟打字机效果

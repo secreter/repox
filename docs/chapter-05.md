@@ -24,6 +24,8 @@ repox 的配置优先级从低到高：
 默认值 < 全局配置(~/.config/repox/) < 项目配置(.repoxrc) < 环境变量 < 命令行参数
 ```
 
+如果你用过 Vite，这个模型很眼熟：`.env` 文件是默认值，`.env.local` 是本地覆盖，`vite.config.ts` 里的 `define` 是编译时注入，`import.meta.env` 是运行时读取。CLI 的配置层级和前端构建工具的环境变量体系本质上是同一个设计模式——越近的配置优先级越高。
+
 每一层的定位和使用场景：
 
 ### 第 1 层：默认值
@@ -330,6 +332,8 @@ cosmiconfig 还自动处理不同格式的解析：
 - `repox.config.js` — JavaScript 模块加载
 
 这就是为什么 repox 虽然主推 JSON 格式，但用户想用 YAML 也完全可以——cosmiconfig 在底层默默处理了格式差异。
+
+注意 cosmiconfig v9 已经原生支持 ESM。如果你在 `"type": "module"` 项目中遇到 `require is not defined` 错误，确认安装的是 v9 或更高版本。旧版本需要手动导入 `cosmiconfig/dist/esm`。
 
 ### 缓存机制
 
@@ -753,3 +757,9 @@ echo '{ "ai": { "model": "gpt-4o" }, "output": { "format": "json" } }' > .repoxr
 - **config 子命令** — `list`/`get`/`set`/`reset` 四件套，覆盖配置管理的所有日常操作。
 
 配置系统不应该是用户需要学习的东西——好的配置系统是透明的。用户感知不到它的存在，但需要调整行为时，一条命令就能搞定。
+
+## 动手试一试
+
+1. 给 repox 添加 `.env` 文件支持：安装 `dotenv` 库，在 `loadConfig` 最前面调用 `dotenv.config()`，让 `.env` 文件中的环境变量也能覆盖默认配置
+2. 实现 `repox config edit` 命令，自动用系统默认编辑器（`$EDITOR` 或 `vi`）打开全局配置文件
+3. 试试配置优先级：在 `.repoxrc` 中设置 `ai.model` 为 A，在环境变量中设置为 B，在命令行中传入 C，验证最终生效的是哪个

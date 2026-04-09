@@ -54,6 +54,8 @@ git 的"插件"是 PATH 中以 `git-` 为前缀的可执行文件。安装了 `g
 
 优点：语言无关，插件可以用 Python、Rust、Shell 任意语言编写。缺点：只能扩展命令，无法挂载钩子（git 的 hooks 是另一套机制）；依赖 PATH 环境变量，安装和发现不如 npm 规范。
 
+前端工程师对这三种模式其实很熟悉：约定式就是 ESLint 的 `eslint-plugin-xxx` 自动发现；注册式就是 Vite 的 `plugins: [react()]`；命令式就是 Git 的 PATH 发现机制。如果你用过 Webpack 的 tapable hooks，那 repox 的 `beforeCommand`/`afterCommand` 本质上是同一套设计——在关键节点触发回调，让外部代码介入流程。
+
 ### 选择理由
 
 repox 选择约定式，原因很直接：
@@ -614,3 +616,9 @@ export default {
 8. **示例插件**展示了完整的开发流程：30 行代码就能写一个可用的插件。
 
 插件系统本质上是一种"信任传递"：你信任核心代码的质量，你也信任（或不信任）社区贡献的插件代码。好的插件架构在于明确这条信任边界，并在边界上做好隔离和容错。
+
+## 动手试一试
+
+1. 编写一个 `repox-plugin-timer` 插件：在 `beforeCommand` hook 中记录时间，在 `afterCommand` hook 中打印命令执行耗时
+2. 给插件系统添加"优先级"机制：允许插件声明 `priority: number`，高优先级的插件先执行 hook
+3. 思考安全问题：如果用户安装了一个恶意插件，它能做什么？设计一个简单的权限模型（比如插件声明需要的权限，安装时让用户确认）

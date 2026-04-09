@@ -109,6 +109,74 @@ main()
 
 配置完成后，AI 模型在对话中可以直接调用 repox 的能力。用户问"这个仓库的结构是怎样的"，AI 会自动调用 `scan` 工具获取信息再回答。用户说"帮我看看最近的改动有没有问题"，AI 调用 `review` 工具拿到审查结果。
 
+### 20 行代码：最小 MCP Server
+
+下面这个例子把 `repox scan` 暴露为一个 MCP tool。将它保存为 `mcp-server.js`，就可以在 Claude Code 中配置使用：
+
+```javascript
+// mcp-server.js — 最小 MCP Server 示例
+import { execSync } from 'node:child_process'
+
+// MCP 使用 stdin/stdout 通信（JSON-RPC 2.0 over stdio）
+process.stdin.setEncoding('utf-8')
+let buffer = ''
+
+process.stdin.on('data', (chunk) => {
+  buffer += chunk
+  const lines = buffer.split('\n')
+  buffer = lines.pop() || ''
+  for (const line of lines) {
+    if (!line.trim()) continue
+    try {
+      const request = JSON.parse(line)
+      const response = handleRequest(request)
+      process.stdout.write(JSON.stringify(response) + '\n')
+    } catch {}
+  }
+})
+
+function handleRequest(req) {
+  if (req.method === 'initialize') {
+    return { jsonrpc: '2.0', id: req.id, result: {
+      protocolVersion: '2024-11-05',
+      capabilities: { tools: {} },
+      serverInfo: { name: 'repox-mcp', version: '0.1.0' },
+    }}
+  }
+  if (req.method === 'tools/list') {
+    return { jsonrpc: '2.0', id: req.id, result: { tools: [{
+      name: 'scan_project',
+      description: '扫描项目结构，返回技术栈、依赖、Git 信息',
+      inputSchema: { type: 'object', properties: {
+        path: { type: 'string', description: '项目路径' }
+      }}
+    }]}}
+  }
+  if (req.method === 'tools/call' && req.params?.name === 'scan_project') {
+    const path = req.params.arguments?.path || '.'
+    const result = execSync(`npx tsx src/index.ts scan --format json --path "${path}"`, { encoding: 'utf-8' })
+    return { jsonrpc: '2.0', id: req.id, result: { content: [{ type: 'text', text: result }] } }
+  }
+  return { jsonrpc: '2.0', id: req.id, error: { code: -32601, message: 'Method not found' } }
+}
+```
+
+在 Claude Code 的 `.claude/settings.json` 中配置：
+
+```json
+{
+  "mcpServers": {
+    "repox": {
+      "command": "node",
+      "args": ["mcp-server.js"],
+      "cwd": "/path/to/repox"
+    }
+  }
+}
+```
+
+配置后 Claude Code 就能直接调用 `scan_project` 工具来分析任意项目——你的 CLI 变成了 AI 的"眼睛"。
+
 ### 从 CLI 到 MCP 的复用策略
 
 已有的 CLI 代码不需要为 MCP 重写。核心逻辑（扫描、审查、分析）在 `core/` 层，CLI 命令和 MCP 工具都只是这层逻辑的不同入口：
@@ -552,3 +620,9 @@ CLI 不是古老的技术，它是程序与程序之间最高效的通信方式�
 - **LSP 集成**是 CLI 能力进入编辑器的通道。通过复用 programmatic API，LSP Server 可以零成本使用 CLI 的核心功能。
 - **开源运营**需要文档、社区基础设施和明确的贡献流程。技术再好，没人能理解和参与就只是个人项目。
 - **CLI 的未来**和 AI Agent 的发展紧密绑定。为 AI 友好设计不是锦上添花，而是即将到来的刚需。
+
+## 动手试一试
+
+1. 扩展上面的 MCP Server，增加 `explain_file` 和 `review_changes` 两个 tool
+2. 在 Claude Code 中实际配置这个 MCP Server，体验"AI 调用你写的工具"的感觉
+3. 思考：如果 repox 要同时支持 CLI 直接使用和 MCP Server 模式，代码应该怎么组织？（提示：核心逻辑和交互层分离）

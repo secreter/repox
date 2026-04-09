@@ -1057,3 +1057,9 @@ export function run(argv: string[]): void {
 - **实战验证**。`repox init` 展示了完整的交互式向导模式——检测项目类型、逐步询问配置、预览确认。`repox commit` 展示了 AI 生成内容的交互确认流程——生成、预览、四选一操作。两个命令都完整支持非交互降级。
 
 下一章将进入输出层的设计——颜色、排版、表格、JSON 结构化输出，以及如何让同一份数据在不同终端环境下都呈现最佳效果。
+
+## 动手试一试
+
+1. 给 `repox init` 添加一个 `--template <name>` 选项。当传入模板名时跳过交互式选择，直接使用预设配置
+2. 实现 TTY 检测降级：当 `process.stdin.isTTY` 为 false 时（比如在 CI 中），自动使用默认值而不弹出交互提示
+3. 在 `repox commit` 的确认环节，增加一个"编辑"选项，让用户可以手动修改 AI 生成的 commit message

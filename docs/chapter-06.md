@@ -899,6 +899,8 @@ async function loginGitHub(): Promise<void> {
 }
 ```
 
+代码中的 `Ov23lihxOMZ3poSnxx5l` 是本书配套项目的 GitHub OAuth App Client ID。如果你在自己的项目中使用 Device Flow，需要在 [GitHub Developer Settings](https://github.com/settings/developers) 中创建自己的 OAuth App，并勾选 **Enable Device Flow**。Client ID 是公开信息，不需要保密；但不要把 Client Secret 写进代码——Device Flow 根本不需要它。
+
 ## 小结
 
 CLI 鉴权的核心挑战是"没有浏览器"这个约束条件下如何安全、便捷地获取和存储凭证。这一章覆盖了：
@@ -909,3 +911,9 @@ CLI 鉴权的核心挑战是"没有浏览器"这个约束条件下如何安全�
 - **完整的认证生命周期** — login（获取凭证）→ whoami（查看状态）→ logout（清除凭证），三个命令覆盖全流程。
 
 一个好的鉴权系统对用户来说是"一条命令就搞定"的事。背后的 OAuth 握手、token 轮询、安全存储，用户完全不需要知道。这就是 CLI 鉴权设计的目标——把复杂度藏在简洁的交互背后。
+
+## 动手试一试
+
+1. 实现 `repox login --ai` 的交互式流程：提示用户输入 API Key，用 password 组件隐藏输入，保存到 credentials.json
+2. 给 `repox whoami` 添加 `--json` 输出格式，方便在脚本中使用
+3. 研究 `keytar` 库，将 token 存储从明文 JSON 文件迁移到操作系统的钥匙串（macOS Keychain / Linux Secret Service）

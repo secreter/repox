@@ -981,3 +981,9 @@ const { waitUntilExit } = render(<ReviewTUI />, {
 - **Claude Code 展示了 Ink 的上限**：25+ 组件、自定义 reconciler、ANSI parser、流式渲染优化。Ink 不只能做简单的列表和 spinner，它能支撑生产级的复杂 TUI 应用。
 
 TUI 不是 CLI 的必需品，但它是 CLI 的能力上限。当纯文本输出无法满足交互需求时，Ink 提供了一条从简单到复杂的平滑路径——不需要抛弃已有的 React 经验，不需要学习全新的 UI 框架。下一章将视野拉远，看看 CLI 工具在 AI 基础设施中的定位。
+
+## 动手试一试
+
+1. 给 ReviewApp 添加 Tab 切换功能：按 Tab 键在"文件列表""diff 预览""AI 评论"三个面板之间切换焦点
+2. 实现一个 `ProgressBar` 组件：接受 `current` 和 `total` 属性，渲染 `[████░░░░░░] 40%` 形式的进度条
+3. 尝试用 Ink 实现一个简单的 dashboard：上方显示 `repox scan` 的结果摘要，下方显示最近 5 条 commit 记录，整个界面自适应终端宽度

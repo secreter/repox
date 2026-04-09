@@ -60,6 +60,8 @@ repox 使用内置 `fetch` + 手写中间件。原因：
 
 repox 的 `ApiClient` 采用经典的中间件链模式——和 Koa 的洋葱模型、Express 的中间件栈如出一辙，只不过方向反过来了：这里是请求发出前 / 响应返回后的双向拦截。
 
+如果你用过 axios 的 interceptors（`axios.interceptors.request.use(fn)`），repox 的中间件就是同一个概念——在请求发出前和响应返回后插入处理逻辑。区别是 axios interceptors 是"请求拦截器 + 响应拦截器"两段式，而这里是"洋葱模型"一段式，和 Koa 的中间件一模一样。
+
 核心思路：每个中间件接收 `(url, options, next)` 三个参数。`next` 是链条中下一个中间件，最终 `next` 指向真正的 `fetch` 调用。中间件可以在调用 `next` 前修改请求，也可以在 `next` 返回后处理响应。
 
 类型定义在 `src/core/api-client.ts` 中：
@@ -475,6 +477,8 @@ const output = execSync(`npm view ${dep.name} version`, {
 }).trim()
 ```
 
+当前 `repox deps check` 使用 `execSync('npm view')` 逐个查询版本，这是最简单直接的实现。在生产级工具中，可以用 npm registry API（`https://registry.npmjs.org/<package>`）+ ApiClient 批量并发查询，性能会好很多。这是一个很好的练习题——用前面实现的 ApiClient 重写 deps check。
+
 这种方式简单直接，但有缺陷：每个依赖启动一个子进程，20 个依赖就是 20 次进程创建开销。更高效的做法是直接通过 `ApiClient` 调用 npm registry API：
 
 ```typescript
@@ -576,3 +580,42 @@ repox 的 `NetworkError` 类专门为此设计，携带 `statusCode` 和 `url` �
 - **错误信息**要包含足够的上下文（URL、状态码、建议），帮助用户自行排查
 
 下一章进入 AI 集成——repox 最核心的能力。HTTP 客户端是基础设施，AI 是业务价值。
+
+## 中场回顾：repox 的模块全景
+
+到这里，repox 的基础设施已经搭建完毕。在继续 AI 功能之前，回顾一下已有模块的关系：
+
+```
+┌─────────────────────────────────────────────────┐
+│                    CLI 入口                       │
+│              src/cli.ts (Commander)               │
+└──────────────┬────────────────────────────────────┘
+               │ 注册命令
+  ┌────────────┼────────────┬──────────────┐
+  │            │            │              │
+  ▼            ▼            ▼              ▼
+┌──────┐  ┌──────┐   ┌──────────┐   ┌──────────┐
+│ init │  │ scan │   │  config  │   │   auth   │
+│(ch3) │  │(ch4) │   │  (ch5)   │   │  (ch6)   │
+└──┬───┘  └──┬───┘   └────┬─────┘   └────┬─────┘
+   │         │            │               │
+   ▼         ▼            ▼               ▼
+┌──────────────────────────────────────────────────┐
+│                   核心模块层                       │
+│  logger(ch4) │ error(ch4) │ config(ch5) │ auth(ch6) │
+└──────────────────────────┬───────────────────────┘
+                           │
+                           ▼
+┌──────────────────────────────────────────────────┐
+│                   基础设施层                       │
+│     api-client(ch7)  │  git utils  │  format     │
+└──────────────────────────────────────────────────┘
+```
+
+接下来的第 8-9 章将在这套基础设施之上构建 AI 能力。你会发现，AI 模块（`src/core/ai.ts`）和 GitHub API 客户端使用完全相同的 HTTP 调用模式——这就是分层架构的价值。
+
+## 动手试一试
+
+1. 用 ApiClient 重写 `deps check`：不用 `execSync('npm view')`，改用 `client.get('https://registry.npmjs.org/<package>')` 查询版本，并用 `Promise.all` 并发请求
+2. 给 ApiClient 添加一个 `cacheMiddleware`：对相同 URL 的 GET 请求在 5 分钟内返回缓存结果
+3. 测试代理：设置 `HTTP_PROXY=http://localhost:8080`，观察 repox 的网络请求是否经过代理（提示：Node.js 内置 fetch 不自动读取代理环境变量，需要额外处理）

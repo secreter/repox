@@ -165,6 +165,43 @@ async function agentLoop(
 
 `maxIterations` 是安全阀——防止 AI 陷入无限循环。实际应用中还需要 token 预算控制（每次循环都会增加对话历史，token 消耗会累积增长）。
 
+### Agent 执行追踪：一次真实的多步审查
+
+为了直观理解 Agent 循环，看一次 `repox review --staged` 的完整执行过程（简化版）：
+
+```
+[用户] repox review --staged
+
+[Step 1: 收集上下文]
+  → 调用 git diff --cached，获取 staged 变更
+  → 发现 3 个文件变更：auth.ts (+45 -12), config.ts (+8 -3), cli.ts (+2 -1)
+  → diff 总长度 2,800 字符，未超过 token 预算，无需截断
+
+[Step 2: 构造 Prompt]
+  → system: "你是资深代码审查专家...按 🔴🟡🟢 分级..."
+  → user: "变更文件: auth.ts, config.ts, cli.ts\n\nDiff:\n..."
+  → 预估输入 token: ~1,200
+
+[Step 3: 调用 AI（流式）]
+  → POST https://ark.cn-beijing.volces.com/api/v3/chat/completions
+  → model: doubao-1-5-pro-32k-250115
+  → stream: true
+  → 等待首个 token: 380ms
+
+[Step 4: 流式输出到终端]
+  → "总体评价：本次变更主要..." (逐字打印)
+  → "🔴 严重：auth.ts 第 42 行的 token 存储..."
+  → "🟡 建议：config.ts 的 deepMerge 函数..."
+  → "🟢 亮点：cli.ts 的 hook 设计..."
+
+[完成]
+  → 总输出 token: ~800
+  → 总耗时: 4.2s
+  → 预估成本: ~¥0.0016 (输入 1200 + 输出 800 = 2000 token)
+```
+
+这还不算真正的 Agent——只是一次 AI 调用。真正的 Agent 会在 Step 4 之后继续：如果 AI 说"需要看 auth.ts 的完整实现才能判断安全性"，Agent 会自动调用 `read_file` 工具读取文件，把内容反馈给 AI，让它继续分析。这就是"循环"——AI 自己决定下一步做什么。
+
 ### 工具执行层
 
 `executeTool` 函数是 Agent 和外部世界的接口。每个工具对应一个具体的操作：
@@ -309,6 +346,24 @@ ${diff}
 ### Token 耗尽攻击
 
 恶意的大文件可能导致 Agent 循环中 token 快速耗尽，产生高额费用。始终对输入数据做大小限制。
+
+### 成本意识：Agent 循环的代价
+
+前端工程师可能没有 API 调用成本的概念——浏览器发请求不花钱。但每次 LLM 调用都有真金白银的 token 消耗。
+
+粗略的成本参考（以豆包 doubao-pro 为例）：
+
+| 操作 | 输入 token | 输出 token | 估计成本 |
+|------|-----------|-----------|---------|
+| repox explain（500 行文件） | ~2,000 | ~500 | ¥0.002 |
+| repox commit（普通 diff） | ~1,500 | ~50 | ¥0.001 |
+| repox review（3 文件变更） | ~3,000 | ~800 | ¥0.003 |
+| repox changelog（20 条 commit） | ~1,000 | ~300 | ¥0.001 |
+| 一次 3 轮 Agent 循环 | ~8,000 | ~2,000 | ¥0.008 |
+
+单次调用很便宜。但 Agent 循环会放大成本——每轮都要把之前的上下文重新发送。一个 5 轮的 Agent 循环，累计 token 消耗可能是单次调用的 10 倍以上（因为上下文在增长）。
+
+这就是为什么 repox 要做 diff 截断、token 预算控制。不是吝啬，而是没有限制的 Agent 可以在几分钟内烧掉几十块钱——特别是遇到大仓库的时候。
 
 ## 9.7 实战：repox review --staged
 
@@ -729,3 +784,9 @@ Agent 模式不是万能的，有几个实际问题需要正视：
 - **repox changelog** 展示了如何将 git 历史转化为面向用户的结构化文档
 
 Agent 模式是 CLI + AI 的高阶能力。但工程决策的核心原则不变：用最简单的方案解决问题。只有当单次调用确实不够用时，才引入 Agent 循环的复杂度。
+
+## 动手试一试
+
+1. 给 `repox review` 添加 `--focus <area>` 选项（如 `--focus security`），在 prompt 中告诉 AI 重点关注安全性方面的问题
+2. 实现一个简单的 token 预算控制：在调用 AI 前估算输入 token 数（粗略按 1 中文字 = 2 token 计算），如果超过 8000 token 就自动截断 diff
+3. 尝试实现一个最小的 Agent 循环：给 AI 提供一个 `list_files` 工具，让它在 review 前自己决定要看哪些文件的完整内容

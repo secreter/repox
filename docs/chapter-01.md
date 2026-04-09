@@ -355,6 +355,8 @@ process.on('SIGTERM', () => {
 run(process.argv)
 ```
 
+注意这里 import 路径写的是 `.js` 而不是 `.ts`。在 ESM 模式下，TypeScript 要求 import 路径使用编译后的扩展名。虽然源文件是 `.ts`，但 Node.js 运行时加载的是 `.js`。这是 ESM + TypeScript 的一个常见困惑点，习惯之后就自然了。
+
 第一行 `#!/usr/bin/env node` 叫做 **shebang**（sharp + bang）。在 Unix 系统中，当一个文件被当作可执行文件运行时，内核会读取第一行来确定用哪个解释器执行它。
 
 `#!/usr/bin/env node` 的含义是"在 PATH 中找到 node 并用它执行这个文件"。为什么不直接写 `#!/usr/bin/node`？因为不同系统上 node 的安装路径不同——macOS 上可能在 `/usr/local/bin/node`，Linux 上可能在 `/usr/bin/node`，nvm 用户可能在 `~/.nvm/versions/...`。`env` 命令会自动在 PATH 中搜索，兼容所有安装方式。
@@ -524,6 +526,8 @@ console.log('构建完成: dist/index.js')
 
 注意 `banner` 配置——esbuild 打包后 shebang 注释会丢失，需要通过 banner 重新注入。`chmod` 设置可执行权限，这样在 Unix 系统上可以直接 `./dist/index.js` 运行。
 
+`await build(...)` 使用了 top-level await，这是 ES2022 引入的特性。在 `"type": "module"` 的项目中，`.js` 文件可以直接在顶层使用 await，不需要包裹在 async 函数中。
+
 ### 验证
 
 ```bash
@@ -547,6 +551,27 @@ node dist/index.js scan
 
 到这里，一个功能完整的 CLI 工具骨架就搭好了。它能接收命令和参数，处理信号，支持多种输出格式，可以参与管道。在后续章节中，repox 会在这个骨架上持续生长。
 
+**本书代码组织方式**
+
+仓库根目录的 `src/` 是 repox 的最终完整版代码。`examples/chapter-XX/` 目录包含每章的阶段性代码快照——只有该章节引入的关键文件。跟着本书练习时，建议从 `examples/chapter-01/` 开始，逐章构建；遇到困惑时参考 `src/` 中的完整实现。
+
+## ESM 与 CJS：前端工程师绕不开的话题
+
+repox 选择纯 ESM（`"type": "module"`），原因有三：
+
+- chalk v5、ora v8 等主流 CLI 库已经是纯 ESM，用 CJS 反而要做兼容处理
+- ESM 是 Node.js 的未来方向，新项目没有理由选 CJS
+- top-level await、import.meta.url 等特性只在 ESM 中可用
+
+可能遇到的坑：
+
+- **import 路径必须带扩展名**：`import { run } from './cli.js'`，不能省略 `.js`
+- **没有 __dirname**：ESM 中用 `import.meta.url` + `fileURLToPath` 替代
+- **CJS 依赖怎么办**：大部分 CJS 包可以通过 `import` 直接引入（Node.js 会自动转换），少数需要用 `createRequire` 手动加载
+- **cosmiconfig 注意事项**：cosmiconfig v9+ 默认支持 ESM，如果遇到 `require is not defined` 错误，检查是否安装了正确版本
+
+如果你的公司项目还在用 CJS，不用紧张。repox 的所有核心逻辑（commander、zod、API 调用）在两种模式下都能正常工作。ESM/CJS 的差异主要在构建和模块加载层面，不影响业务代码。
+
 ## 小结
 
 这一章完成了从前端到 CLI 的认知切换，覆盖了以下核心内容：
@@ -558,3 +583,9 @@ node dist/index.js scan
 - **项目骨架**：完成了 repox 的初始结构，实现了 scan 命令作为第一个功能点。
 
 下一章将深入命令设计——如何设计出直觉、一致、可扩展的命令体系。
+
+## 动手试一试
+
+1. 修改 `src/index.ts`，让 repox 在没有任何参数时输出一条友好的欢迎信息（而不是帮助文档）
+2. 试试管道：运行 `echo "hello" | npx tsx src/index.ts`，观察 stdin 是否被读取。如果没有，思考一下 CLI 工具应该在什么时候读取 stdin
+3. 在终端中运行 `npx tsx src/index.ts &`（后台运行），然后用 `kill -SIGTERM <pid>` 发送信号，验证信号处理是否正常工作

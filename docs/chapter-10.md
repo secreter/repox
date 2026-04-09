@@ -1,5 +1,7 @@
 # 第 10 章 错误处理与调试
 
+第 4 章已经介绍了 `UserError`/`NetworkError` 的基本分类和退出码规范。本章在此基础上深入错误处理的工程实践：debug 模式的实现、信号处理的细节、以及 `repox doctor` 这样的自诊断工具。
+
 ## 10.1 CLI 的错误不是 stack trace
 
 打开浏览器控制台，看到一行 `TypeError: Cannot read properties of undefined (reading 'map')` 是日常——前端工程师对此司空见惯。但同样的事发生在终端里，用户的反应完全不同。
@@ -348,6 +350,41 @@ $ repox scan --debug
 ✔ 扫描完成
 ```
 
+### CLI 程序的调试技巧
+
+前端工程师习惯了 Chrome DevTools 的断点调试。CLI 程序同样可以用断点，只是姿势不同。
+
+**方式一：VS Code launch.json**
+
+在 `.vscode/launch.json` 中配置：
+
+```json
+{
+  "version": "0.2.0",
+  "configurations": [{
+    "name": "Debug repox",
+    "type": "node",
+    "request": "launch",
+    "runtimeExecutable": "npx",
+    "runtimeArgs": ["tsx", "src/index.ts", "scan", "--format", "json"],
+    "console": "integratedTerminal",
+    "skipFiles": ["<node_internals>/**"]
+  }]
+}
+```
+按 F5 即可启动调试，在源码中设断点和前端调试完全一样。
+
+**方式二：node --inspect**
+
+```bash
+node --inspect -r tsx/esm src/index.ts doctor
+```
+打开 Chrome 的 `chrome://inspect`，就能用 DevTools 调试 Node.js 进程。
+
+**方式三：最简单的 --debug 模式**
+
+大多数时候，`repox --debug` + `console.error` 就够了。CLI 工具的调试不像前端那样需要频繁观察 UI 状态变化，更多是跟踪数据流和 API 调用——日志打印反而比断点更高效。
+
 ## 10.7 案例拆解：fallback-channel 错误上报机制
 
 来看一个生产级别的错误处理案例。下面的代码来自一个飞书机器人的 Supervisor 模块，实现了一个备用通信通道。这段代码的错误处理策略值得仔细分析。
@@ -580,3 +617,9 @@ repox 健康检查
 6. **doctor 命令**是 CLI 工具的自诊断能力，大幅降低用户排障的门槛。
 
 错误处理的质量往往决定了用户对一个 CLI 工具的第一印象。一个能在出错时给出清晰指引的工具，比一个功能齐全但报错含糊的工具更容易赢得信任。
+
+## 动手试一试
+
+1. 配置 VS Code launch.json，用断点调试 `repox scan` 命令，在 scanner.ts 的 `walk` 函数中设断点观察递归过程
+2. 给 `repox doctor` 添加一项检查：检测当前目录下是否有 `.repoxrc` 配置文件，如果没有则提示"建议运行 repox init"
+3. 实现一个 `--timing` 全局选项，在命令执行完毕后打印耗时（如"执行耗时: 1.2s"）。提示：用 Commander 的 `hook('preAction')` 和 `hook('postAction')`
